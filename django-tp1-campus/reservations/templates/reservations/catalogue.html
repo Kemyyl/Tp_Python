@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>{{ titre }} · Campus</title><style>body{font-family:system-ui,Arial;max-width:800px;margin:0 auto;padding:24px;color:#1f2933}h1,a{color:#325b74}li{margin:6px 0}nav a{margin-right:16px}</style></head>
+<body>
+<nav>
+  <a href="{% url 'reservations:catalogue' %}">Tout le catalogue</a>
+  {% for nom, nombre in categories.items %}
+    <a href="{% url 'reservations:categorie' nom %}">{{ nom|capfirst }} ({{ nombre }})</a>
+  {% endfor %}
+</nav>
+<h1>{{ titre }}</h1>
+<form action="{% url 'reservations:catalogue' %}"><input name="q" value="{{ q }}" aria-label="Recherche"> <button>Chercher</button></form>
+<ul>
+  {% for materiel in materiels %}
+    <li><a href="{% url 'reservations:materiel' materiel.reference %}">{{ materiel.nom }}</a> · {{ materiel.reference }}</li>
+  {% empty %}
+    <li>Aucun matériel trouvé.</li>
+  {% endfor %}
+</ul>
+</body>
+</html>
