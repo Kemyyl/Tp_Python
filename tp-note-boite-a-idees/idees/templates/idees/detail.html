@@ -6,6 +6,12 @@
   <p>Proposée par {{ idee.auteur.username }} le {{ idee.creee_le|date:"j F Y" }} · {{ idee.get_statut_display }}</p>
   <p>{{ idee.description|linebreaksbr }}</p>
   <p>{% include "idees/_votes.html" with nb=idee.nb_votes %}</p>
+  {% if peut_voter %}
+    <form method="post" action="{% url 'idees:voter' idee.pk %}">
+      {% csrf_token %}
+      <button>Voter</button>
+    </form>
+  {% endif %}
 </article>
 <p><a href="{% url 'idees:liste' %}">Retour aux idées</a></p>
 {% endblock %}
