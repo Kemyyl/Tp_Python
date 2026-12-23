@@ -1,6 +1,9 @@
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.db.models import Count
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 
+from .forms import IdeeForm
 from .models import Idee
 
 
@@ -21,3 +24,21 @@ def liste(request):
 def detail(request, pk):
     idee = get_object_or_404(idees_avec_votes(), pk=pk)
     return render(request, "idees/detail.html", {"idee": idee})
+
+
+# Partie C
+
+
+@login_required
+def proposer(request):
+    if request.method == "POST":
+        form = IdeeForm(request.POST)
+        if form.is_valid():
+            idee = form.save(commit=False)
+            idee.auteur = request.user
+            idee.save()
+            messages.success(request, "Merci, votre idée est proposée.")
+            return redirect("idees:detail", pk=idee.pk)
+    else:
+        form = IdeeForm()
+    return render(request, "idees/formulaire.html", {"form": form})

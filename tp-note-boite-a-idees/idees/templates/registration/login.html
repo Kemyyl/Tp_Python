@@ -1,0 +1,11 @@
+{% extends "idees/base.html" %}
+{% block titre %}Connexion{% endblock %}
+{% block contenu %}
+<h1>Connexion</h1>
+<form method="post" class="fiche">
+  {% csrf_token %}
+  {{ form.as_div }}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button>Se connecter</button>
+</form>
+{% endblock %}
