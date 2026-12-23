@@ -1,6 +1,10 @@
-from django.urls import path  # noqa: F401
+from django.urls import path
+
+from . import views
 
 app_name = "idees"
 
-# Parties B à E : les routes, avec les noms donnés dans l'énoncé
-urlpatterns = []
+urlpatterns = [
+    path("", views.liste, name="liste"),
+    path("idees/<int:pk>/", views.detail, name="detail"),
+]

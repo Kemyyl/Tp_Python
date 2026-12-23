@@ -1,0 +1,36 @@
+{% load static %}{% comment %}
+  Fourni. « {% url ... as nom %} » ne provoque pas d'erreur quand la route n'existe pas encore :
+  les liens du menu apparaissent au fur et à mesure que vous créez les routes.
+{% endcomment %}<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}Idées{% endblock %} · Boîte à idées</title>
+  <link rel="stylesheet" href="{% static 'idees/idees.css' %}">
+</head>
+<body>
+{% url 'idees:liste' as lien_liste %}
+{% url 'idees:proposer' as lien_proposer %}
+{% url 'idees:moderation' as lien_moderation %}
+<header>
+  <nav>
+    <a class="marque" href="{{ lien_liste|default:'/' }}">Boîte à idées</a>
+    {% if user.is_authenticated and lien_proposer %}<a href="{{ lien_proposer }}">Proposer une idée</a>{% endif %}
+    {% if perms.idees.moderer_idee and lien_moderation %}<a href="{{ lien_moderation }}">Modération</a>{% endif %}
+  </nav>
+  <div class="actions">
+    {% if user.is_authenticated %}
+      <span>{{ user.username }}</span>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="lien">Déconnexion</button></form>
+    {% else %}
+      <a href="{% url 'login' %}">Connexion</a>
+    {% endif %}
+  </div>
+</header>
+<main>
+  {% for message in messages %}<p class="message {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+  {% block contenu %}{% endblock %}
+</main>
+</body>
+</html>

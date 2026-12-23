@@ -1,0 +1,5 @@
+{# Une idée en résumé. Attend « idee », annotée avec nb_votes. #}
+<article class="carte">
+  <h2><a href="{% url 'idees:detail' idee.pk %}">{{ idee.titre }}</a></h2>
+  <p>Par {{ idee.auteur.username }} · {{ idee.get_statut_display }} · {% include "idees/_votes.html" with nb=idee.nb_votes %}</p>
+</article>

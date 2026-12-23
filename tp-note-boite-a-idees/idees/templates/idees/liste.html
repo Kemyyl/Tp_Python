@@ -1,0 +1,10 @@
+{% extends "idees/base.html" %}
+{% block titre %}Les idées{% endblock %}
+{% block contenu %}
+<h1>Les idées du campus</h1>
+{% for idee in idees %}
+  {% include "idees/_carte.html" %}
+{% empty %}
+  <p>Aucune idée pour l'instant.</p>
+{% endfor %}
+{% endblock %}

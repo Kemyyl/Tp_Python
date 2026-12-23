@@ -1,0 +1,11 @@
+{% extends "idees/base.html" %}
+{% block titre %}{{ idee.titre }}{% endblock %}
+{% block contenu %}
+<article class="carte">
+  <h1>{{ idee.titre }}</h1>
+  <p>Proposée par {{ idee.auteur.username }} le {{ idee.creee_le|date:"j F Y" }} · {{ idee.get_statut_display }}</p>
+  <p>{{ idee.description|linebreaksbr }}</p>
+  <p>{% include "idees/_votes.html" with nb=idee.nb_votes %}</p>
+</article>
+<p><a href="{% url 'idees:liste' %}">Retour aux idées</a></p>
+{% endblock %}
