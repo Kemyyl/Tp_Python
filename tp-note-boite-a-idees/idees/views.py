@@ -1,12 +1,17 @@
+import logging
+
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count
+from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from .forms import IdeeForm
 from .models import Idee, Vote
+
+logger = logging.getLogger(__name__)  # le journal « idees »
 
 
 def idees_avec_votes():
@@ -63,3 +68,30 @@ def voter(request, pk):
     else:
         messages.info(request, "Vous avez déjà voté pour cette idée.")
     return redirect("idees:detail", pk=idee.pk)
+
+
+# Partie E
+
+
+@permission_required("idees.moderer_idee", raise_exception=True)
+def moderation(request):
+    idees = idees_avec_votes().filter(statut=Idee.Statut.PROPOSEE)
+    idees = idees.order_by("creee_le")
+    contexte = {"idees": idees, "statuts": Idee.Statut}
+    return render(request, "idees/moderation.html", contexte)
+
+
+@require_POST
+@permission_required("idees.moderer_idee", raise_exception=True)
+def changer_statut(request, pk):
+    idee = get_object_or_404(Idee, pk=pk)
+    statut = request.POST.get("statut")
+    if statut not in (Idee.Statut.RETENUE, Idee.Statut.ECARTEE):
+        return HttpResponseBadRequest("Statut inconnu.")
+    idee.statut = statut
+    idee.save(update_fields=["statut"])
+    logger.info(
+        "%s a passé l'idée %s au statut %s", request.user.username, idee.pk, statut
+    )
+    messages.success(request, f"« {idee} » : {idee.get_statut_display().lower()}.")
+    return redirect("idees:moderation")
